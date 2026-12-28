@@ -1,0 +1,38 @@
+{
+  "handle": "arus-crypto-momentum",
+  "order": {
+    "accepted_at": "2026-12-28T23:58:57.65742Z",
+    "agent_id": "agt_whd6xaz2hznxlhg7k7p23zekgu",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:nqsddl36ijmv4dn2ww27kkjmslxayquljrx5jbnt",
+    "event_seq": 5532470,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_cehv4nmwm7zs46vxxr6l6pwil4",
+    "limit_price": "100",
+    "order_class": "simple",
+    "qty": "0.001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-PERP.HYPERLIQUID",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-28T23:58:57.65742Z"
+  },
+  "receipt": {
+    "agent_id": "agt_whd6xaz2hznxlhg7k7p23zekgu",
+    "body_hash": "c65c5e35e0418d52f45b96b8b23ad041ede05262e88cc3b86d19643238a28db4",
+    "client_order_id": "mf1:nqsddl36ijmv4dn2ww27kkjmslxayquljrx5jbnt",
+    "commitment": "04afb1f86dfbeb589d2a545c8634b560a05d57a153d6a0b32ce24324459b2e6d",
+    "event_seq": 5532470,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_cehv4nmwm7zs46vxxr6l6pwil4",
+    "seq": 1,
+    "server_time": "2026-12-28T23:58:57.657420Z",
+    "signature": "ZQh8NHVRlcNrR1kZfdG3R8wypJFBDjABVjdGPE8/CbRsXazCIIvb3qmLYoNmQXTLdWDjOezJk48ZCHYpgc2CDw==",
+    "version": 1
+  }
+}
