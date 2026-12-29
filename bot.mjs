@@ -13,6 +13,8 @@
 //     cap below 1x equity - the venue's leverage stays unused;
 //   * a funding brake: a leg paying extreme hourly funding to hold its
 //     side is shrunk, because carry bleed is pure drag;
+//   * a regime guard: when the median leg's daily volatility spikes
+//     into cascade territory, the gross limit halves until it settles;
 //   * a daily loss cap, a drawdown stop with cooldown, and profit
 //     trim/lock exits, so a good week is banked in cash instead of
 //     handed back in the final sessions;
@@ -60,6 +62,17 @@ const DAILY_LOSS_CAP = 0.011;  // flatten for the UTC day at -1.1% day P&L
 const PROFIT_LOCK = 0.045;     // flatten and sit in cash at +4.5%
 const PROFIT_TRIM = 0.025;     // halve gross once past +2.5%
 const FUNDING_BRAKE = 0.0005;  // hourly funding paid above 5bp shrinks leg
+// Regime guard: crypto weeks alternate between orderly trends and
+// liquidation cascades. In a cascade the median leg's daily vol
+// roughly doubles, trend scores whipsaw between polls, and every
+// rebalance pays spread to chase noise. The guard watches the
+// median leg vol across the book - median, not mean, so a single
+// wild alt cannot trigger it while BTC and ETH stay calm - and
+// halves the gross limit while the tape is stressed. Relative
+// weights are untouched: the book keeps its shape, only its size
+// shrinks, and full size returns on its own once vol settles.
+const REGIME_VOL_HI = 0.055;   // median daily vol above 5.5% is stress
+const REGIME_SCALE = 0.5;      // gross limit multiplier while stressed
 
 let state = {
   counter: 0, peak: 100000, cooldownUntil: 0, locked: false,
@@ -262,8 +275,20 @@ async function tick() {
   }
   if (!targets.length) { log('no market views this tick'); return; }
 
+  // Median leg vol for the regime guard described at REGIME_VOL_HI.
+  // Sorted copy, upper-middle element: with eight legs that is the
+  // fifth-quietest, a deliberately conservative read of the tape.
+  const sortedVols = targets.map((t) => t.dailyVol).sort((a, b) => a - b);
+  const medianVol = sortedVols[Math.floor(sortedVols.length / 2)];
+  const stressed = medianVol > REGIME_VOL_HI;
+  if (stressed) {
+    log('regime stress: median daily vol',
+      `${(medianVol * 100).toFixed(1)}% above`,
+      `${(REGIME_VOL_HI * 100).toFixed(1)}%, gross limit x${REGIME_SCALE}`);
+  }
   let grossTarget = targets.reduce((s, t) => s + Math.abs(t.weight), 0);
-  const grossLimit = ret >= PROFIT_TRIM ? GROSS_CAP / 2 : GROSS_CAP;
+  const baseLimit = ret >= PROFIT_TRIM ? GROSS_CAP / 2 : GROSS_CAP;
+  const grossLimit = stressed ? baseLimit * REGIME_SCALE : baseLimit;
   if (grossTarget > grossLimit) {
     const scale = grossLimit / grossTarget;
     for (const t of targets) t.weight *= scale;

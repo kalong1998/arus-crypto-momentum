@@ -23,6 +23,10 @@ book only leans when trend, volatility and funding all agree it may.
   The venue's leverage is deliberately unused.
 - Funding brake: a leg paying more than 5bp/hour of funding to hold
   its side is shrunk toward a quarter size - carry bleed is pure drag.
+- Regime guard: if the median leg's realised daily volatility rises
+  above 5.5% - cascade territory, where trend scores whipsaw between
+  polls - the gross limit halves until volatility settles. The median
+  keeps one wild alt from triggering it while the majors stay calm.
 - Risk exits: flatten for the UTC day at -1.1% day P&L, flatten plus
   eight-hour cooldown at -1.5% drawdown from peak, halve gross past
   +2.5%, profit-lock flat at +4.5%, and flat into the 2027-01-04
